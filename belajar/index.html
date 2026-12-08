@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belajar TWK 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Rencana: layar belajar bergaya CAT. Navy sebagai tinta, merah sebagai penanda posisi dan tindakan utama. */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --ink:#101b2d; --muted:#586579; --line:#d5dbe4;
+  --accent:#c8281e; --accent-ink:#ffffff; --navy:#14325c; --head:#14325c; --soft:#e4e9f1;
+  --good:#1d7a4a; --good-bg:#e2f3ea; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#8a5a00; --warn-bg:#fbf0d9;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1320; --surface:#141e2f; --ink:#e7ecf4; --muted:#9aa7bb; --line:#27354b;
+  --accent:#ff6054; --accent-ink:#1a0805; --navy:#9ec0f2; --head:#0f2747; --soft:#1c2a40;
+  --good:#5fd596; --good-bg:#12301f; --bad:#ff8a80; --bad-bg:#3a1714; --warn:#f0c36a; --warn-bg:#33270c; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1320; --surface:#141e2f; --ink:#e7ecf4; --muted:#9aa7bb; --line:#27354b;
+  --accent:#ff6054; --accent-ink:#1a0805; --navy:#9ec0f2; --head:#0f2747; --soft:#1c2a40;
+  --good:#5fd596; --good-bg:#12301f; --bad:#ff8a80; --bad-bg:#3a1714; --warn:#f0c36a; --warn-bg:#33270c; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header.top{background:var(--head);color:#fff;border-bottom:4px solid var(--accent)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:12px;padding-bottom:0}
+.brand{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.01em;padding-bottom:10px}
+.brand small{font-family:var(--body);font-weight:500;font-size:.75rem;opacity:.8;margin-left:8px;letter-spacing:.02em}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#fff;opacity:.78;padding:10px 14px;border-bottom:4px solid transparent;margin-bottom:-4px;font-weight:600;font-size:.95rem}
+nav button:hover{opacity:1}
+nav button[aria-current="page"]{opacity:1;border-bottom-color:#fff}
+main{padding:24px 0 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--navy);background:var(--soft);border-radius:4px;padding:2px 8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;font-weight:600}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);font-weight:800;letter-spacing:-.02em;max-width:18ch}
+.hero p{max-width:60ch;margin:12px 0 0}
+.changes{background:var(--warn-bg);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:14px 16px}
+.changes h2{font-size:1.05rem;margin-bottom:6px}
+.changes ul{margin:6px 0 0;padding-left:20px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.mcard h3{font-size:1.1rem}
+.mcard .old{font-size:.8rem;color:var(--muted)}
+.mcard p{margin:6px 0 10px}
+.mcard .row{margin-top:10px}
+/* Materi */
+details.sec{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.sec+details.sec{margin-top:10px}
+details.sec summary{cursor:pointer;padding:14px 16px;font-family:var(--display);font-weight:600;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";font-weight:400;font-size:1.3rem;line-height:1}
+details.sec[open] summary::after{content:"\2212"}
+details.sec ul{margin:0;padding:0 16px 14px 36px}
+details.sec li{margin:6px 0;max-width:68ch}
+/* Kuis */
+.cat{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.cat{grid-template-columns:minmax(0,1fr) 210px}}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.timer{font-family:var(--display);font-weight:800;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--accent)}
+.stem{white-space:pre-line;font-size:1.05rem;margin:12px 0 16px;max-width:68ch}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+.opt:hover:not([disabled]){border-color:var(--navy)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.opt.sel{border-color:var(--navy);background:var(--soft)}
+.opt.sel .l{background:var(--navy);color:var(--bg)}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.ok .l{background:var(--good);color:var(--bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt.no .l{background:var(--bad);color:var(--bg)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--soft);border-left:5px solid var(--navy)}
+.explain.ok{border-left-color:var(--good)} .explain.no{border-left-color:var(--bad)}
+.navgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+@media(min-width:760px){.navgrid{grid-template-columns:repeat(5,1fr)}}
+.navgrid button{aspect-ratio:1;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;font-weight:600;font-size:.85rem;font-variant-numeric:tabular-nums;padding:0}
+.navgrid button.done{background:var(--soft);border-color:var(--navy)}
+.navgrid button.ok{background:var(--good-bg);border-color:var(--good)}
+.navgrid button.no{background:var(--bad-bg);border-color:var(--bad)}
+.navgrid button.cur{outline:3px solid var(--accent);outline-offset:1px}
+.legend{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.score{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,9vw,4rem);line-height:1;font-variant-numeric:tabular-nums}
+.verdict{display:inline-block;border-radius:6px;padding:4px 10px;font-weight:700;font-size:.9rem}
+.verdict.ok{background:var(--good-bg);color:var(--good)} .verdict.no{background:var(--bad-bg);color:var(--bad)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.rev .a{font-size:.9rem;margin-top:4px}
+/* Kartu */
+.flash{width:100%;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:left;padding:24px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+.flash.back{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.flash .f{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,4vw,1.7rem);line-height:1.25}
+.flash .hint{font-size:.85rem;opacity:.7}
+.stat{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.stat .bar{flex:1;min-width:80px}
+.numcell{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right;font-weight:600}
+footer{padding:0 0 40px}
+.src{border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Belajar TWK<small>SKD CPNS 2026</small></div>
+    <nav id="nav" aria-label="Menu utama"></nav>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap src small muted">
+  Materi mengikuti kisi-kisi SKD 2026 menurut ringkasan sumber sekunder atas KepmenPANRB 674/2026
+  (<a href="https://www.misipns.com/blog/kisi-kisi-skd-cpns-2026">MisiPNS</a>,
+  <a href="https://pejuangpns.com/p/kisi-kisi-cpns-2026">PejuangPNS</a>).
+  Soal latihan disusun untuk belajar dan bukan soal resmi. Cocokkan dengan lampiran Kepmen di JDIH KemenPANRB sebelum dipakai sebagai acuan baku.
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+var D = window.TWK;
+var KEY = "twk2026-v1";
+var VIEWS = [["beranda","Beranda"],["materi","Materi"],["kuis","Kuis"],["kartu","Kartu"],["progres","Progres"]];
+var M = {}; D.materi.forEach(function(m){ M[m.k] = m; });
+var SIM_N = 30, SIM_PER = 6, SIM_SEC = 22*60, AMBANG = 65;
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function load(){ try{ var r = JSON.parse(localStorage.getItem(KEY)); if(r && r.stats) return r; }catch(e){} return {stats:{},cards:{},hist:[]}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+var S = load();
+function bump(m, ok){ var x = S.stats[m] || (S.stats[m] = {b:0,n:0}); x.n++; if(ok) x.b++; }
+function acc(m){ var x = S.stats[m]; return x && x.n ? Math.round(x.b/x.n*100) : null; }
+function cardsKnown(m){ return D.kartu.filter(function(c){ return c.m===m && S.cards[c.f]==="h"; }).length; }
+function cardsTotal(m){ return D.kartu.filter(function(c){ return c.m===m; }).length; }
+function mmss(s){ s = Math.max(0,s); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+
+var view = "beranda";
+var ui = { materi:"kons", kuisM:"semua", mode:"latihan", cardM:"semua", cardI:0, flip:false, deck:null, confirmReset:false };
+var Q = null, tick = null;
+
+/* ---------- navigasi ---------- */
+function renderNav(){
+  document.getElementById("nav").innerHTML = VIEWS.map(function(v){
+    return '<button data-act="go" data-v="'+v[0]+'"'+(v[0]===view?' aria-current="page"':'')+'>'+v[1]+'</button>';
+  }).join("");
+}
+function go(v){
+  view = v;
+  try{ if(location.hash !== "#"+v) history.replaceState(null,"","#"+v); }catch(e){}
+  render(); window.scrollTo(0,0);
+}
+
+/* ---------- beranda ---------- */
+function vBeranda(){
+  var cards = D.materi.map(function(m){
+    var a = acc(m.k);
+    return '<article class="card mcard">'
+      +'<span class="tag">'+esc(m.k==="kons"?"Materi 1":m.k==="nas"?"Materi 2":m.k==="int"?"Materi 3":m.k==="bela"?"Materi 4":"Materi 5")+'</span>'
+      +'<h3 style="margin-top:8px">'+esc(m.nama)+'</h3>'
+      +(m.dulu?'<div class="old">'+esc(m.dulu)+'</div>':'')
+      +'<p class="small muted">'+esc(m.ringkas)+'</p>'
+      +'<div class="bar" role="img" aria-label="Ketepatan '+(a===null?'belum ada':a+' persen')+'"><i style="width:'+(a||0)+'%"></i></div>'
+      +'<div class="small muted" style="margin-top:4px">'+(a===null?'Belum ada latihan':'Ketepatan '+a+' persen')+'</div>'
+      +'<div class="row"><button class="btn" data-act="pelajari" data-m="'+m.k+'">Pelajari</button>'
+      +'<button class="btn" data-act="kuismateri" data-m="'+m.k+'">Kuis</button></div></article>';
+  }).join("");
+  return '<div class="stack">'
+    +'<section class="hero"><h1>Latihan TWK sesuai kisi-kisi 2026</h1>'
+    +'<p>Lima materi, '+D.soal.length+' soal berpembahasan, simulasi 30 soal dengan waktu 22 menit, dan kartu hafalan. Skor dihitung seperti ujian sebenarnya: benar bernilai 5, salah atau kosong bernilai 0.</p>'
+    +'<div class="row" style="margin-top:16px"><button class="btn primary" data-act="start" data-mode="simulasi">Mulai simulasi 30 soal</button>'
+    +'<button class="btn" data-act="start" data-mode="latihan" data-m="semua">Kuis acak 10 soal</button></div></section>'
+    +'<section class="changes"><h2>Yang berubah pada kisi-kisi TWK 2026</h2><ul>'
+    +'<li>Pilar Negara menjadi <b>Empat Konsensus Kebangsaan</b> (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika).</li>'
+    +'<li>Bahasa Negara menjadi <b>Bahasa Indonesia</b>.</li>'
+    +'<li>Tetap sama: 30 soal, skor maksimal 150, ambang batas 65 untuk formasi umum.</li></ul></section>'
+    +'<section><div class="grid">'+cards+'</div></section></div>';
+}
+
+/* ---------- materi ---------- */
+function vMateri(){
+  var m = M[ui.materi];
+  var pills = D.materi.map(function(x){ return '<button class="chip" aria-pressed="'+(x.k===ui.materi)+'" data-act="pilihmateri" data-m="'+x.k+'">'+esc(x.nama)+'</button>'; }).join("");
+  var secs = m.bagian.map(function(b,i){
+    return '<details class="sec"'+(i===0?' open':'')+'><summary>'+esc(b.h)+'</summary><ul>'+b.p.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>';
+  }).join("");
+  return '<div class="stack"><div class="row">'+pills+'</div>'
+    +'<div><h2>'+esc(m.nama)+'</h2>'+(m.dulu?'<div class="muted small">'+esc(m.dulu)+'</div>':'')+'<p class="muted" style="max-width:62ch">'+esc(m.ringkas)+'</p></div>'
+    +'<div>'+secs+'</div>'
+    +'<div class="row"><button class="btn primary" data-act="kuismateri" data-m="'+m.k+'">Kuis materi ini</button>'
+    +'<button class="btn" data-act="kartumateri" data-m="'+m.k+'">Kartu hafalan</button></div></div>';
+}
+
+/* ---------- kuis ---------- */
+function buildItems(mode, mk){
+  var items;
+  if(mode==="simulasi"){
+    items = [];
+    D.materi.forEach(function(m){ items = items.concat(shuffle(D.soal.filter(function(s){ return s.m===m.k; })).slice(0,SIM_PER)); });
+    items = shuffle(items);
+  } else {
+    var pool = D.soal.filter(function(s){ return mk==="semua" || s.m===mk; });
+    items = shuffle(pool).slice(0, mk==="semua" ? 10 : pool.length);
+  }
+  return items.map(function(s){
+    return { s:s, opts:shuffle([{t:s.c,ok:true}].concat(s.w.map(function(t){ return {t:t,ok:false}; }))), pick:null };
+  });
+}
+function startQuiz(mode, mk){
+  Q = { mode:mode, mk:mk, items:buildItems(mode,mk), i:0, left:SIM_SEC, done:false, confirm:false };
+  if(tick) clearInterval(tick);
+  if(mode==="simulasi"){
+    tick = setInterval(function(){
+      if(!Q || Q.done || Q.mode!=="simulasi"){ clearInterval(tick); tick=null; return; }
+      Q.left--;
+      if(Q.left<=0){ finish(); render(); return; }
+      var el = document.getElementById("timer");
+      if(el){ el.textContent = mmss(Q.left); el.classList.toggle("low", Q.left<=300); }
+    }, 1000);
+  }
+  go("kuis");
+}
+function finish(){
+  if(!Q || Q.done) return;
+  Q.done = true;
+  var benar = 0;
+  Q.items.forEach(function(it){
+    var ok = it.pick!==null && it.opts[it.pick].ok;
+    if(ok) benar++;
+    if(Q.mode==="simulasi") bump(it.s.m, ok);
+  });
+  Q.benar = benar;
+  S.hist.unshift({ t:Date.now(), mode:Q.mode, mk:Q.mk, b:benar, n:Q.items.length });
+  S.hist = S.hist.slice(0,12);
+  save();
+}
+function vKuisSetup(){
+  var chips = [["semua","Semua materi"]].concat(D.materi.map(function(m){ return [m.k,m.nama]; })).map(function(c){
+    return '<button class="chip" aria-pressed="'+(c[0]===ui.kuisM)+'" data-act="kuism" data-m="'+c[0]+'"'+(ui.mode==="simulasi"?' disabled':'')+'>'+esc(c[1])+'</button>';
+  }).join("");
+  return '<div class="stack"><div><h2>Kuis</h2><p class="muted" style="max-width:60ch">Pilih mode latihan untuk pembahasan langsung setelah tiap soal, atau simulasi untuk meniru ujian: 30 soal, 22 menit, hasil baru muncul di akhir.</p></div>'
+    +'<div class="card stack"><div class="row" role="group" aria-label="Mode">'
+    +'<button class="chip" aria-pressed="'+(ui.mode==="latihan")+'" data-act="mode" data-mode="latihan">Latihan</button>'
+    +'<button class="chip" aria-pressed="'+(ui.mode==="simulasi")+'" data-act="mode" data-mode="simulasi">Simulasi 30 soal</button></div>'
+    +'<div><div class="small muted" style="margin-bottom:6px">'+(ui.mode==="simulasi"?'Simulasi memakai 6 soal dari tiap materi.':'Materi')+'</div><div class="row">'+chips+'</div></div>'
+    +'<div><button class="btn primary" data-act="start" data-mode="'+ui.mode+'" data-m="'+ui.kuisM+'">Mulai</button></div></div>'
+    +histBlock()+'</div>';
+}
+function vKuis(){
+  if(!Q) return vKuisSetup();
+  if(Q.done) return vHasil();
+  var it = Q.items[Q.i], n = Q.items.length, lat = Q.mode==="latihan";
+  var answered = it.pick!==null;
+  var letters = "ABCDE";
+  var opts = it.opts.map(function(o,k){
+    var cls = "opt";
+    if(lat && answered){ if(o.ok) cls += " ok"; else if(k===it.pick) cls += " no"; }
+    else if(!lat && k===it.pick) cls += " sel";
+    return '<button class="'+cls+'" data-act="pick" data-k="'+k+'"'+(lat&&answered?' disabled':'')+'><span class="l">'+letters[k]+'</span><span>'+esc(o.t)+'</span></button>';
+  }).join("");
+  var nav = Q.items.map(function(x,j){
+    var c = "";
+    if(lat && x.pick!==null) c = x.opts[x.pick].ok ? "ok" : "no";
+    else if(!lat && x.pick!==null) c = "done";
+    if(j===Q.i) c += " cur";
+    return '<button class="'+c+'" data-act="jump" data-j="'+j+'" aria-label="Soal '+(j+1)+'">'+(j+1)+'</button>';
+  }).join("");
+  var exp = "";
+  if(lat && answered){
+    var okk = it.opts[it.pick].ok;
+    exp = '<div class="explain '+(okk?'ok':'no')+'"><b>'+(okk?'Benar.':'Belum tepat.')+'</b> '+esc(it.s.e)+'</div>';
+  }
+  var foot;
+  if(lat){
+    foot = answered ? (Q.i<n-1 ? '<button class="btn primary" data-act="next">Soal berikutnya</button>' : '<button class="btn primary" data-act="finish">Lihat hasil</button>') : '<span class="muted small">Pilih satu jawaban. Tombol A sampai E di keyboard juga bisa dipakai.</span>';
+  } else {
+    var un = Q.items.filter(function(x){ return x.pick===null; }).length;
+    foot = '<button class="btn" data-act="prev"'+(Q.i===0?' disabled':'')+'>Sebelumnya</button>'
+      +'<button class="btn" data-act="next"'+(Q.i===n-1?' disabled':'')+'>Berikutnya</button>'
+      +(Q.confirm ? '<span class="small">'+(un?un+' soal belum dijawab. ':'')+'Selesaikan sekarang?</span><button class="btn primary" data-act="finish">Ya, selesai</button><button class="btn" data-act="cancel">Lanjut mengerjakan</button>'
+                  : '<button class="btn primary" data-act="ask">Selesai</button>');
+  }
+  var done = Q.items.filter(function(x){ return x.pick!==null; }).length;
+  return '<div class="cat"><section class="card"><div class="qhead"><div><span class="tag">'+esc(M[it.s.m].nama)+'</span></div>'
+    +(lat ? '<div class="muted small">Soal '+(Q.i+1)+' dari '+n+'</div>' : '<div class="timer'+(Q.left<=300?' low':'')+'" id="timer" role="timer">'+mmss(Q.left)+'</div>')
+    +'</div><div class="stem">'+esc(it.s.q)+'</div><div class="opts">'+opts+'</div>'+exp
+    +'<div class="row" style="margin-top:18px">'+foot+'</div></section>'
+    +'<aside class="card"><div class="small" style="font-weight:600;margin-bottom:8px">Nomor soal</div><div class="navgrid">'+nav+'</div>'
+    +'<div class="small muted legend"><span>Terjawab '+done+' dari '+n+'</span>'+(lat?'<span>Hijau benar, merah salah</span>':'<span>Biru sudah dijawab</span>')+'</div>'
+    +'<div style="margin-top:12px"><button class="btn small" data-act="keluar">Keluar dari kuis</button></div></aside></div>';
+}
+function vHasil(){
+  var n = Q.items.length, b = Q.benar, skor = b*5, sim = Q.mode==="simulasi";
+  var per = {};
+  Q.items.forEach(function(it){ var p = per[it.s.m] || (per[it.s.m] = {b:0,n:0}); p.n++; if(it.pick!==null && it.opts[it.pick].ok) p.b++; });
+  var rows = Object.keys(per).map(function(k){
+    var p = per[k];
+    return '<div class="stat"><span style="min-width:12ch;flex:0 0 40%">'+esc(M[k].nama)+'</span><div class="bar"><i style="width:'+Math.round(p.b/p.n*100)+'%"></i></div><span class="numcell">'+p.b+'/'+p.n+'</span></div>';
+  }).join("");
+  var rev = Q.items.map(function(it,j){
+    var okk = it.pick!==null && it.opts[it.pick].ok;
+    var good = it.opts.filter(function(o){ return o.ok; })[0].t;
+    return '<div class="rev"><div><b>'+(j+1)+'.</b> <span class="verdict '+(okk?'ok':'no')+'">'+(okk?'Benar':(it.pick===null?'Kosong':'Salah'))+'</span></div>'
+      +'<div class="stem" style="margin:8px 0 4px">'+esc(it.s.q)+'</div>'
+      +(okk?'':'<div class="a"><b>Jawaban Anda:</b> '+(it.pick===null?'tidak dijawab':esc(it.opts[it.pick].t))+'</div>')
+      +'<div class="a"><b>Jawaban benar:</b> '+esc(good)+'</div><div class="a muted">'+esc(it.s.e)+'</div></div>';
+  }).join("");
+  return '<div class="stack"><section class="card stack">'
+    +'<div><span class="tag">'+(sim?'Simulasi':'Latihan')+' selesai</span></div>'
+    +(sim ? '<div><div class="score">'+skor+'<span class="muted" style="font-size:.4em;font-weight:600"> / 150</span></div>'
+        +'<div style="margin-top:8px"><span class="verdict '+(skor>=AMBANG?'ok':'no')+'">'+(skor>=AMBANG?'Di atas ambang batas TWK 65':'Di bawah ambang batas TWK 65')+'</span></div>'
+        +'<p class="muted small" style="margin:8px 0 0">'+b+' benar dari '+n+' soal. Setiap benar bernilai 5. Ambang batas 65 berarti minimal 13 soal benar.</p></div>'
+      : '<div><div class="score">'+b+'<span class="muted" style="font-size:.4em;font-weight:600"> / '+n+'</span></div><p class="muted small" style="margin:8px 0 0">soal benar</p></div>')
+    +'<div class="stack" style="gap:8px">'+rows+'</div>'
+    +'<div class="row"><button class="btn primary" data-act="start" data-mode="'+Q.mode+'" data-m="'+Q.mk+'">Ulangi</button><button class="btn" data-act="keluar">Kembali ke menu kuis</button></div></section>'
+    +'<section class="card"><h3 style="margin-bottom:6px">Pembahasan</h3>'+rev+'</section></div>';
+}
+function histBlock(){
+  if(!S.hist.length) return "";
+  var rows = S.hist.slice(0,6).map(function(h){
+    var d = new Date(h.t);
+    var tgl = d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+    return '<tr><td>'+esc(tgl)+'</td><td>'+(h.mode==="simulasi"?'Simulasi':'Latihan')+'</td><td class="numcell">'+h.b+'/'+h.n+'</td><td class="numcell">'+(h.mode==="simulasi"?h.b*5:"")+'</td></tr>';
+  }).join("");
+  return '<section class="card"><h3 style="margin-bottom:8px">Percobaan terakhir</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr class="small muted" style="text-align:left"><th>Waktu</th><th>Mode</th><th style="text-align:right">Benar</th><th style="text-align:right">Skor</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+
+/* ---------- kartu ---------- */
+function deck(){
+  if(!ui.deck){ ui.deck = D.kartu.filter(function(c){ return ui.cardM==="semua" || c.m===ui.cardM; }); ui.cardI = 0; ui.flip = false; }
+  return ui.deck;
+}
+function vKartu(){
+  var chips = [["semua","Semua"]].concat(D.materi.map(function(m){ return [m.k,m.nama]; })).map(function(c){
+    return '<button class="chip" aria-pressed="'+(c[0]===ui.cardM)+'" data-act="cardm" data-m="'+c[0]+'">'+esc(c[1])+'</button>';
+  }).join("");
+  var d = deck();
+  var body;
+  if(ui.cardI >= d.length){
+    var h = d.filter(function(c){ return S.cards[c.f]==="h"; }).length;
+    body = '<div class="card stack"><h3>Putaran selesai</h3><p class="muted" style="margin:0">'+h+' dari '+d.length+' kartu sudah ditandai hafal. Sisanya muncul lagi bila Anda mengulang hanya kartu yang belum hafal.</p>'
+      +'<div class="row"><button class="btn primary" data-act="cardrestart" data-only="u">Ulangi yang belum hafal</button><button class="btn" data-act="cardrestart" data-only="all">Ulangi semua</button></div></div>';
+  } else {
+    var c = d[ui.cardI];
+    body = '<div class="stack"><div class="row" style="justify-content:space-between"><span class="tag">'+esc(M[c.m].nama)+'</span><span class="muted small">Kartu '+(ui.cardI+1)+' dari '+d.length+'</span></div>'
+      +'<button class="flash'+(ui.flip?' back':'')+'" data-act="flip" aria-label="Balik kartu">'
+      +(ui.flip ? '<div class="hint">Jawaban</div><div style="font-size:1.1rem;max-width:56ch">'+esc(c.b)+'</div>' : '<div class="hint">Pertanyaan</div><div class="f">'+esc(c.f)+'</div><div class="hint">Ketuk untuk melihat jawaban</div>')
+      +'</button>'
+      +'<div class="row"><button class="btn" data-act="cardmark" data-v="u"'+(ui.flip?'':' disabled')+'>Ulang lagi</button><button class="btn primary" data-act="cardmark" data-v="h"'+(ui.flip?'':' disabled')+'>Sudah hafal</button>'
+      +'<button class="btn" data-act="shuf" style="margin-left:auto">Acak urutan</button></div></div>';
+  }
+  return '<div class="stack"><div><h2>Kartu hafalan</h2><p class="muted" style="max-width:60ch">Balik kartu, lalu tandai hafal atau ulang. Tanda disimpan di peramban ini.</p></div><div class="row">'+chips+'</div>'+body+'</div>';
+}
+
+/* ---------- progres ---------- */
+function vProgres(){
+  var rows = D.materi.map(function(m){
+    var a = acc(m.k), x = S.stats[m.k] || {b:0,n:0};
+    return '<div class="stat"><span style="flex:0 0 38%;min-width:11ch">'+esc(m.nama)+'</span><div class="bar"><i style="width:'+(a||0)+'%"></i></div><span class="numcell">'+(a===null?'-':a+'%')+'</span></div>'
+      +'<div class="small muted" style="margin:-6px 0 6px">'+x.b+' benar dari '+x.n+' soal dijawab. Kartu hafal '+cardsKnown(m.k)+' dari '+cardsTotal(m.k)+'.</div>';
+  }).join("");
+  var weak = D.materi.filter(function(m){ return acc(m.k)!==null; }).sort(function(a,b){ return acc(a.k)-acc(b.k); })[0];
+  return '<div class="stack"><div><h2>Progres</h2><p class="muted" style="max-width:60ch">Ketepatan dihitung dari semua soal yang pernah Anda jawab di peramban ini.</p></div>'
+    +'<section class="card stack">'+rows+(weak?'<div class="changes" style="margin-top:4px"><b>Materi dengan ketepatan terendah:</b> '+esc(weak.nama)+' ('+acc(weak.k)+'%). Mulai dari sana.<div class="row" style="margin-top:8px"><button class="btn" data-act="pelajari" data-m="'+weak.k+'">Pelajari</button><button class="btn" data-act="kuismateri" data-m="'+weak.k+'">Kuis materi ini</button></div></div>':'<p class="muted small" style="margin:0">Belum ada soal yang dijawab. Mulai dari kuis atau simulasi.</p>')+'</section>'
+    +histBlock()
+    +'<section><button class="btn" data-act="reset">'+(ui.confirmReset?'Ketuk lagi untuk menghapus semua data':'Hapus data progres')+'</button></section></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderNav();
+  var h = view==="beranda" ? vBeranda() : view==="materi" ? vMateri() : view==="kuis" ? vKuis() : view==="kartu" ? vKartu() : vProgres();
+  document.getElementById("app").innerHTML = h;
+}
+
+/* ---------- aksi ---------- */
+function pickOpt(k){
+  if(!Q || Q.done) return;
+  var it = Q.items[Q.i];
+  if(k<0 || k>=it.opts.length) return;
+  if(Q.mode==="latihan"){
+    if(it.pick!==null) return;
+    it.pick = k; bump(it.s.m, it.opts[k].ok); save();
+  } else { it.pick = k; Q.confirm = false; }
+  render();
+}
+document.getElementById("app").addEventListener("click", function(e){
+  var t = e.target.closest("[data-act]"); if(!t || t.disabled) return;
+  var a = t.dataset.act;
+  if(a==="pelajari"){ ui.materi = t.dataset.m; go("materi"); }
+  else if(a==="pilihmateri"){ ui.materi = t.dataset.m; render(); }
+  else if(a==="kuismateri"){ ui.kuisM = t.dataset.m; ui.mode = "latihan"; Q = null; go("kuis"); }
+  else if(a==="kartumateri"){ ui.cardM = t.dataset.m; ui.deck = null; go("kartu"); }
+  else if(a==="mode"){ ui.mode = t.dataset.mode; render(); }
+  else if(a==="kuism"){ ui.kuisM = t.dataset.m; render(); }
+  else if(a==="start"){ ui.mode = t.dataset.mode; if(t.dataset.m) ui.kuisM = t.dataset.m; startQuiz(t.dataset.mode, t.dataset.m || "semua"); }
+  else if(a==="pick"){ pickOpt(+t.dataset.k); }
+  else if(a==="next"){ if(Q && Q.i<Q.items.length-1){ Q.i++; render(); } }
+  else if(a==="prev"){ if(Q && Q.i>0){ Q.i--; render(); } }
+  else if(a==="jump"){ if(Q){ Q.i = +t.dataset.j; render(); } }
+  else if(a==="ask"){ Q.confirm = true; render(); }
+  else if(a==="cancel"){ Q.confirm = false; render(); }
+  else if(a==="finish"){ finish(); render(); }
+  else if(a==="keluar"){ if(tick){ clearInterval(tick); tick=null; } Q = null; render(); }
+  else if(a==="cardm"){ ui.cardM = t.dataset.m; ui.deck = null; render(); }
+  else if(a==="flip"){ ui.flip = !ui.flip; render(); }
+  else if(a==="cardmark"){ var c = deck()[ui.cardI]; S.cards[c.f] = t.dataset.v; save(); ui.cardI++; ui.flip = false; render(); }
+  else if(a==="shuf"){ ui.deck = shuffle(deck()); ui.cardI = 0; ui.flip = false; render(); }
+  else if(a==="cardrestart"){
+    var base = D.kartu.filter(function(c){ return ui.cardM==="semua" || c.m===ui.cardM; });
+    ui.deck = t.dataset.only==="u" ? base.filter(function(c){ return S.cards[c.f]!=="h"; }) : base;
+    if(!ui.deck.length) ui.deck = base;
+    ui.cardI = 0; ui.flip = false; render();
+  }
+  else if(a==="reset"){
+    if(!ui.confirmReset){ ui.confirmReset = true; render(); }
+    else { S = {stats:{},cards:{},hist:[]}; save(); ui.confirmReset = false; render(); }
+  }
+});
+document.getElementById("nav").addEventListener("click", function(e){
+  var t = e.target.closest("[data-act='go']"); if(t) go(t.dataset.v);
+});
+document.addEventListener("keydown", function(e){
+  if(view!=="kuis" || !Q || Q.done || e.ctrlKey || e.metaKey || e.altKey) return;
+  var k = e.key.toLowerCase(), idx = "abcde".indexOf(k);
+  if(idx<0 && /^[1-5]$/.test(k)) idx = +k-1;
+  if(idx>=0){ pickOpt(idx); return; }
+  if(k==="arrowright" || k==="enter"){
+    var it = Q.items[Q.i];
+    if(Q.mode==="latihan" && it.pick===null) return;
+    if(Q.i<Q.items.length-1){ Q.i++; render(); }
+    else if(Q.mode==="latihan" && k==="enter"){ finish(); render(); }
+  } else if(k==="arrowleft" && Q.mode==="simulasi" && Q.i>0){ Q.i--; render(); }
+});
+window.addEventListener("hashchange", function(){
+  var v = location.hash.replace("#","");
+  if(VIEWS.some(function(x){ return x[0]===v; }) && v!==view){ view = v; render(); }
+});
+(function init(){
+  var v = location.hash.replace("#","");
+  if(VIEWS.some(function(x){ return x[0]===v; })) view = v;
+  render();
+})();
+})();
+</script>
+</body>
+</html>
