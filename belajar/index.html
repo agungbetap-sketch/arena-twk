@@ -118,6 +118,11 @@ details.sec li{margin:6px 0;max-width:68ch}
 .stat{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .stat .bar{flex:1;min-width:80px}
 .numcell{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right;font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}
+.field label{font-weight:600;font-size:.9rem}
+.field input{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:44px}
+.field input:focus-visible{border-color:var(--navy)}
+.err{color:var(--bad);min-height:1.3em}
 footer{padding:0 0 40px}
 .src{border-top:1px solid var(--line);padding-top:16px}
 </style>
@@ -135,32 +140,175 @@ footer{padding:0 0 40px}
   (<a href="https://www.misipns.com/blog/kisi-kisi-skd-cpns-2026">MisiPNS</a>,
   <a href="https://pejuangpns.com/p/kisi-kisi-cpns-2026">PejuangPNS</a>).
   Soal latihan disusun untuk belajar dan bukan soal resmi. Cocokkan dengan lampiran Kepmen di JDIH KemenPANRB sebelum dipakai sebagai acuan baku.
+  <div id="bankstat" role="status" style="margin-top:8px"></div>
 </div></footer>
 
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script>
 (function(){
 "use strict";
 var D = window.TWK;
-var KEY = "twk2026-v1";
+var CFG = window.TWK_CONFIG || {};
+var API = String(CFG.api || "").replace(/\s+/g,"");
+var KEY = "twk2026-v1", BKEY = "twk2026-bank";
 var VIEWS = [["beranda","Beranda"],["materi","Materi"],["kuis","Kuis"],["kartu","Kartu"],["progres","Progres"]];
 var M = {}; D.materi.forEach(function(m){ M[m.k] = m; });
 var SIM_N = 30, SIM_PER = 6, SIM_SEC = 22*60, AMBANG = 65;
 
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-function load(){ try{ var r = JSON.parse(localStorage.getItem(KEY)); if(r && r.stats) return r; }catch(e){} return {stats:{},cards:{},hist:[]}; }
+function load(){
+  var r = null;
+  try{ r = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!r || !r.stats) r = {stats:{},cards:{},hist:[]};
+  r.user = r.user || null; r.queue = Array.isArray(r.queue) ? r.queue : []; r.skip = !!r.skip;
+  return r;
+}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 var S = load();
 function bump(m, ok){ var x = S.stats[m] || (S.stats[m] = {b:0,n:0}); x.n++; if(ok) x.b++; }
 function acc(m){ var x = S.stats[m]; return x && x.n ? Math.round(x.b/x.n*100) : null; }
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function rnd(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function withIds(list){ var c = {}; return list.map(function(s){ c[s.m] = (c[s.m]||0)+1; if(!s.id) s.id = s.m+"-"+pad(c[s.m]); return s; }); }
+var BUILTIN = { soal: withIds(D.soal), kartu: D.kartu };
+D.soal = BUILTIN.soal;
+var bankInfo = { src:"bawaan", t:null, fail:false };
 function cardsKnown(m){ return D.kartu.filter(function(c){ return c.m===m && S.cards[c.f]==="h"; }).length; }
 function cardsTotal(m){ return D.kartu.filter(function(c){ return c.m===m; }).length; }
 function mmss(s){ s = Math.max(0,s); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
 
 var view = "beranda";
-var ui = { materi:"kons", kuisM:"semua", mode:"latihan", cardM:"semua", cardI:0, flip:false, deck:null, confirmReset:false };
+var ui = { materi:"kons", kuisM:"semua", mode:"latihan", cardM:"semua", cardI:0, flip:false, deck:null, confirmReset:false, editId:false, idErr:"" };
 var Q = null, tick = null;
+
+/* ---------- bank soal (Google Sheet) ---------- */
+function cleanBank(b){
+  if(!b || !Array.isArray(b.soal)) return null;
+  var seen = {};
+  var soal = b.soal.filter(function(s){
+    return s && M[s.m] && s.q && s.c && Array.isArray(s.w) && s.w.length>=2 && s.w.length<=4 && s.id;
+  }).map(function(s){
+    var id = String(s.id); if(seen[id]){ seen[id]++; id += "~"+seen[id]; } else seen[id] = 1;
+    return { id:id, m:s.m, q:String(s.q), c:String(s.c), w:s.w.map(String), e:String(s.e||"") };
+  });
+  if(soal.length < 10) return null;
+  var kartu = (Array.isArray(b.kartu) ? b.kartu : []).filter(function(c){ return c && M[c.m] && c.f && c.b; })
+    .map(function(c){ return { m:c.m, f:String(c.f), b:String(c.b) }; });
+  if(!kartu.length) kartu = BUILTIN.kartu;
+  return { soal:soal, kartu:kartu };
+}
+function applyBank(b, src, t){
+  D.soal = b.soal; D.kartu = b.kartu;
+  if(view!=="kartu") ui.deck = null;
+  bankInfo = { src:src, t:t, fail:false };
+  bankStat();
+  var ae = document.activeElement;
+  if(ae && ae.id && ae.id.indexOf("f-")===0) return;
+  if(!Q && view!=="kartu") render();
+}
+function bankStat(){
+  var el = document.getElementById("bankstat"); if(!el) return;
+  var n = D.soal.length + " soal dan " + D.kartu.length + " kartu";
+  var jam = bankInfo.t ? new Date(bankInfo.t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+  var txt;
+  if(!API) txt = "Bank soal: " + n + " bawaan aplikasi.";
+  else if(bankInfo.src==="online") txt = "Bank soal: " + n + ", disinkronkan dari Google Sheet guru pada " + jam + ".";
+  else if(bankInfo.src==="tersimpan") txt = "Bank soal: " + n + " dari salinan tersimpan" + (jam ? " ("+jam+")" : "") + (bankInfo.fail ? ". Server belum bisa dihubungi." : ". Memeriksa pembaruan.");
+  else txt = "Bank soal: " + n + " bawaan aplikasi" + (bankInfo.fail ? ". Server belum bisa dihubungi, soal terbaru dari guru belum dimuat." : ". Memeriksa pembaruan.");
+  el.textContent = txt;
+}
+function fetchBank(){
+  if(!API) return;
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var to = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : null;
+  fetch(API + (API.indexOf("?")<0 ? "?" : "&") + "action=bank", { cache:"no-store", signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var b = (j && j.ok) ? cleanBank(j) : null;
+      if(!b) throw new Error("bank");
+      var t = Date.now();
+      try{ localStorage.setItem(BKEY, JSON.stringify({ t:t, soal:b.soal, kartu:b.kartu })); }catch(e){}
+      applyBank(b, "online", t);
+    })
+    .catch(function(){ bankInfo.fail = true; bankStat(); })
+    .then(function(){ if(to) clearTimeout(to); });
+}
+function loadCachedBank(){
+  try{
+    var c = JSON.parse(localStorage.getItem(BKEY));
+    var b = cleanBank(c);
+    if(b) applyBank(b, "tersimpan", c.t);
+  }catch(e){}
+}
+
+/* ---------- identitas peserta dan pengiriman hasil ---------- */
+var flushing = false;
+function postRec(rec){
+  return fetch(API, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(rec) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ return !!(j && j.ok); })
+    .catch(function(){ return false; });
+}
+function flush(){
+  if(!API || flushing || !S.queue.length) return;
+  flushing = true;
+  postRec(S.queue[0]).then(function(ok){
+    if(ok){ S.queue.shift(); save(); }
+    flushing = false; syncUI();
+    if(ok && S.queue.length) flush();
+  });
+}
+function syncText(){
+  if(!API || !Q || !Q.done) return "";
+  if(!S.user) return "Nilai ini belum tercatat di rekap guru karena nama belum diisi. Isi nama di menu Progres untuk hasil berikutnya.";
+  var pending = S.queue.some(function(r){ return r.rid===Q.rid; });
+  return pending ? "Mengirim hasil ke rekap guru. Bila gagal, pengiriman diulang otomatis saat aplikasi dibuka lagi." : "Hasil sudah tercatat di rekap guru.";
+}
+function syncUI(){
+  var el = document.getElementById("syncstat"); if(el) el.textContent = syncText();
+  var q = document.getElementById("queuestat"); if(q) q.textContent = queueText();
+}
+function queueText(){
+  if(!API || !S.user) return "";
+  return S.queue.length ? S.queue.length + " hasil belum terkirim ke rekap guru." : "Semua hasil sudah terkirim ke rekap guru.";
+}
+function record(){
+  if(!API || !S.user) return;
+  var jaw = Q.items.map(function(it){
+    return [ it.s.id, (it.pick!==null && it.opts[it.pick].ok) ? 1 : 0, it.s.m ];
+  });
+  var rec = { rid:rnd("r"), pid:S.user.id, nama:S.user.nama, kelas:S.user.kelas, t:Date.now(),
+    mode:Q.mode, mk:Q.mk, benar:Q.benar, n:Q.items.length, durasi:Math.round((Date.now()-Q.t0)/1000), jaw:jaw };
+  Q.rid = rec.rid;
+  S.queue.push(rec); S.queue = S.queue.slice(-60); save();
+  flush();
+}
+function vIdent(ctx){
+  if(!API) return "";
+  var u = S.user;
+  if(ctx==="beranda" && (u || S.skip) && !ui.editId) return "";
+  if(u && !ui.editId){
+    return '<section class="card row" style="justify-content:space-between"><div><div class="small muted">Nilai tercatat atas nama</div><b>'+esc(u.nama)+'</b>'+(u.kelas?' <span class="muted">· '+esc(u.kelas)+'</span>':'')
+      +'<div class="small muted" id="queuestat">'+esc(queueText())+'</div></div>'
+      +'<div class="row"><button class="btn" data-act="editid">Ubah nama</button>'+(S.queue.length?'<button class="btn" data-act="resend">Kirim ulang</button>':'')+'</div></section>';
+  }
+  return '<section class="card stack"><div><h3>Catat nilai Anda</h3><p class="muted small" style="margin:6px 0 0;max-width:60ch">Isi nama agar hasil simulasi dan latihan masuk ke rekap guru. Nama disimpan di peramban ini dan di Google Sheet guru.</p></div>'
+    +'<div class="row" style="align-items:flex-start"><div class="field"><label for="f-nama">Nama lengkap</label><input id="f-nama" autocomplete="name" maxlength="60" value="'+esc(u?u.nama:"")+'"></div>'
+    +'<div class="field"><label for="f-kelas">Kelas atau kelompok (boleh dikosongkan)</label><input id="f-kelas" maxlength="40" value="'+esc(u?u.kelas:"")+'"></div></div>'
+    +'<div class="small err" id="iderr" role="alert">'+esc(ui.idErr)+'</div>'
+    +'<div class="row"><button class="btn primary" data-act="saveid">Simpan nama</button>'
+    +(u?'<button class="btn" data-act="cancelid">Batal</button>':(ctx==="beranda"?'<button class="btn" data-act="skipid">Lewati dulu</button>':''))+'</div></section>';
+}
+function saveId(){
+  var n = document.getElementById("f-nama"), k = document.getElementById("f-kelas");
+  if(!n) return;
+  var nama = n.value.replace(/\s+/g," ").trim(), kelas = k ? k.value.replace(/\s+/g," ").trim() : "";
+  if(nama.length<2){ ui.idErr = "Nama perlu diisi, minimal 2 huruf."; render(); var f = document.getElementById("f-nama"); if(f) f.focus(); return; }
+  S.user = { id:(S.user && S.user.id) || rnd("p"), nama:nama, kelas:kelas };
+  S.skip = false; ui.editId = false; ui.idErr = ""; save(); render(); flush();
+}
 
 /* ---------- navigasi ---------- */
 function renderNav(){
@@ -193,6 +341,7 @@ function vBeranda(){
     +'<p>Lima materi, '+D.soal.length+' soal berpembahasan, simulasi 30 soal dengan waktu 22 menit, dan kartu hafalan. Skor dihitung seperti ujian sebenarnya: benar bernilai 5, salah atau kosong bernilai 0.</p>'
     +'<div class="row" style="margin-top:16px"><button class="btn primary" data-act="start" data-mode="simulasi">Mulai simulasi 30 soal</button>'
     +'<button class="btn" data-act="start" data-mode="latihan" data-m="semua">Kuis acak 10 soal</button></div></section>'
+    +vIdent("beranda")
     +'<section class="changes"><h2>Yang berubah pada kisi-kisi TWK 2026</h2><ul>'
     +'<li>Pilar Negara menjadi <b>Empat Konsensus Kebangsaan</b> (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika).</li>'
     +'<li>Bahasa Negara menjadi <b>Bahasa Indonesia</b>.</li>'
@@ -220,6 +369,10 @@ function buildItems(mode, mk){
   if(mode==="simulasi"){
     items = [];
     D.materi.forEach(function(m){ items = items.concat(shuffle(D.soal.filter(function(s){ return s.m===m.k; })).slice(0,SIM_PER)); });
+    if(items.length < SIM_N){
+      var taken = {}; items.forEach(function(s){ taken[s.id] = 1; });
+      items = items.concat(shuffle(D.soal.filter(function(s){ return !taken[s.id]; })).slice(0, SIM_N-items.length));
+    }
     items = shuffle(items);
   } else {
     var pool = D.soal.filter(function(s){ return mk==="semua" || s.m===mk; });
@@ -230,7 +383,7 @@ function buildItems(mode, mk){
   });
 }
 function startQuiz(mode, mk){
-  Q = { mode:mode, mk:mk, items:buildItems(mode,mk), i:0, left:SIM_SEC, done:false, confirm:false };
+  Q = { mode:mode, mk:mk, items:buildItems(mode,mk), i:0, left:SIM_SEC, done:false, confirm:false, t0:Date.now(), rid:null };
   if(tick) clearInterval(tick);
   if(mode==="simulasi"){
     tick = setInterval(function(){
@@ -256,6 +409,7 @@ function finish(){
   S.hist.unshift({ t:Date.now(), mode:Q.mode, mk:Q.mk, b:benar, n:Q.items.length });
   S.hist = S.hist.slice(0,12);
   save();
+  record();
 }
 function vKuisSetup(){
   var chips = [["semua","Semua materi"]].concat(D.materi.map(function(m){ return [m.k,m.nama]; })).map(function(c){
@@ -267,7 +421,7 @@ function vKuisSetup(){
     +'<button class="chip" aria-pressed="'+(ui.mode==="simulasi")+'" data-act="mode" data-mode="simulasi">Simulasi 30 soal</button></div>'
     +'<div><div class="small muted" style="margin-bottom:6px">'+(ui.mode==="simulasi"?'Simulasi memakai 6 soal dari tiap materi.':'Materi')+'</div><div class="row">'+chips+'</div></div>'
     +'<div><button class="btn primary" data-act="start" data-mode="'+ui.mode+'" data-m="'+ui.kuisM+'">Mulai</button></div></div>'
-    +histBlock()+'</div>';
+    +vIdent("kuis")+histBlock()+'</div>';
 }
 function vKuis(){
   if(!Q) return vKuisSetup();
@@ -313,7 +467,7 @@ function vKuis(){
     +'<div style="margin-top:12px"><button class="btn small" data-act="keluar">Keluar dari kuis</button></div></aside></div>';
 }
 function vHasil(){
-  var n = Q.items.length, b = Q.benar, skor = b*5, sim = Q.mode==="simulasi";
+  var n = Q.items.length, b = Q.benar, skor = b*5, sim = Q.mode==="simulasi", full = n===SIM_N;
   var per = {};
   Q.items.forEach(function(it){ var p = per[it.s.m] || (per[it.s.m] = {b:0,n:0}); p.n++; if(it.pick!==null && it.opts[it.pick].ok) p.b++; });
   var rows = Object.keys(per).map(function(k){
@@ -330,11 +484,12 @@ function vHasil(){
   }).join("");
   return '<div class="stack"><section class="card stack">'
     +'<div><span class="tag">'+(sim?'Simulasi':'Latihan')+' selesai</span></div>'
-    +(sim ? '<div><div class="score">'+skor+'<span class="muted" style="font-size:.4em;font-weight:600"> / 150</span></div>'
-        +'<div style="margin-top:8px"><span class="verdict '+(skor>=AMBANG?'ok':'no')+'">'+(skor>=AMBANG?'Di atas ambang batas TWK 65':'Di bawah ambang batas TWK 65')+'</span></div>'
+    +(sim ? '<div><div class="score">'+skor+'<span class="muted" style="font-size:.4em;font-weight:600"> / '+(n*5)+'</span></div>'
+        +(full?'<div style="margin-top:8px"><span class="verdict '+(skor>=AMBANG?'ok':'no')+'">'+(skor>=AMBANG?'Di atas ambang batas TWK 65':'Di bawah ambang batas TWK 65')+'</span></div>':'')
         +'<p class="muted small" style="margin:8px 0 0">'+b+' benar dari '+n+' soal. Setiap benar bernilai 5. Ambang batas 65 berarti minimal 13 soal benar.</p></div>'
       : '<div><div class="score">'+b+'<span class="muted" style="font-size:.4em;font-weight:600"> / '+n+'</span></div><p class="muted small" style="margin:8px 0 0">soal benar</p></div>')
     +'<div class="stack" style="gap:8px">'+rows+'</div>'
+    +'<p class="small muted" id="syncstat" role="status" style="margin:0">'+esc(syncText())+'</p>'
     +'<div class="row"><button class="btn primary" data-act="start" data-mode="'+Q.mode+'" data-m="'+Q.mk+'">Ulangi</button><button class="btn" data-act="keluar">Kembali ke menu kuis</button></div></section>'
     +'<section class="card"><h3 style="margin-bottom:6px">Pembahasan</h3>'+rev+'</section></div>';
 }
@@ -385,6 +540,7 @@ function vProgres(){
   var weak = D.materi.filter(function(m){ return acc(m.k)!==null; }).sort(function(a,b){ return acc(a.k)-acc(b.k); })[0];
   return '<div class="stack"><div><h2>Progres</h2><p class="muted" style="max-width:60ch">Ketepatan dihitung dari semua soal yang pernah Anda jawab di peramban ini.</p></div>'
     +'<section class="card stack">'+rows+(weak?'<div class="changes" style="margin-top:4px"><b>Materi dengan ketepatan terendah:</b> '+esc(weak.nama)+' ('+acc(weak.k)+'%). Mulai dari sana.<div class="row" style="margin-top:8px"><button class="btn" data-act="pelajari" data-m="'+weak.k+'">Pelajari</button><button class="btn" data-act="kuismateri" data-m="'+weak.k+'">Kuis materi ini</button></div></div>':'<p class="muted small" style="margin:0">Belum ada soal yang dijawab. Mulai dari kuis atau simulasi.</p>')+'</section>'
+    +vIdent("progres")
     +histBlock()
     +'<section><button class="btn" data-act="reset">'+(ui.confirmReset?'Ketuk lagi untuk menghapus semua data':'Hapus data progres')+'</button></section></div>';
 }
@@ -435,15 +591,21 @@ document.getElementById("app").addEventListener("click", function(e){
     if(!ui.deck.length) ui.deck = base;
     ui.cardI = 0; ui.flip = false; render();
   }
+  else if(a==="saveid"){ saveId(); }
+  else if(a==="editid"){ ui.editId = true; ui.idErr = ""; render(); var f = document.getElementById("f-nama"); if(f) f.focus(); }
+  else if(a==="cancelid"){ ui.editId = false; ui.idErr = ""; render(); }
+  else if(a==="skipid"){ S.skip = true; save(); render(); }
+  else if(a==="resend"){ flush(); }
   else if(a==="reset"){
     if(!ui.confirmReset){ ui.confirmReset = true; render(); }
-    else { S = {stats:{},cards:{},hist:[]}; save(); ui.confirmReset = false; render(); }
+    else { S = {stats:{},cards:{},hist:[],user:S.user,queue:S.queue,skip:S.skip}; save(); ui.confirmReset = false; render(); }
   }
 });
 document.getElementById("nav").addEventListener("click", function(e){
   var t = e.target.closest("[data-act='go']"); if(t) go(t.dataset.v);
 });
 document.addEventListener("keydown", function(e){
+  if(e.target && e.target.id && e.target.id.indexOf("f-")===0){ if(e.key==="Enter"){ e.preventDefault(); saveId(); } return; }
   if(view!=="kuis" || !Q || Q.done || e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key.toLowerCase(), idx = "abcde".indexOf(k);
   if(idx<0 && /^[1-5]$/.test(k)) idx = +k-1;
@@ -462,7 +624,12 @@ window.addEventListener("hashchange", function(){
 (function init(){
   var v = location.hash.replace("#","");
   if(VIEWS.some(function(x){ return x[0]===v; })) view = v;
+  loadCachedBank();
   render();
+  bankStat();
+  fetchBank();
+  flush();
+  window.addEventListener("online", function(){ flush(); fetchBank(); });
 })();
 })();
 </script>
